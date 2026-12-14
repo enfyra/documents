@@ -555,7 +555,7 @@ Use `USkeleton` or shared loading components for loading placeholders. Enfyra ma
 
 Page extensions inherit the native dashboard shell: stationary inset borders and headers, a scrolling body, and a centered content container capped at 75rem (1200px). Register the page title and actions through the shell registries. The page heading and content use the same width; `eapp-page-constrained` and `eapp-page-constrained-wide` follow this shared limit. The workspace uses a quiet neutral background with a subtle theme tint in light and dark modes, while framed content keeps its default surface. Use `eapp-form-region` or `eapp-bordered-region` for one neutral border, the app radius, and the default content background around a standalone form or data region. Tables, tabbed panels, drawers, and modals already own their frame, so their contents stay flat.
 
-Use injected `Panel` for a framed page region. Pass `sections` as an array. A section with `label` or `icon` appears in the tab strip; one unlabeled section hides the strip. A section can also declare `title`, `description`, `icon` and `actions`, which the panel renders as that section's header. Render each section in its own slot, such as `#general`, and use `#general-header` when you need custom header content instead of the declarative fields. `#footer` is shared by the panel. The topmost tab strip or header uses the muted surface and divider; a header below tabs stays on the content surface. Hidden sections stay mounted by default. The caller owns the selected section and can synchronize it with the URL query. Use a flat native pill `UTabs` strip for secondary sections inside a panel, without nesting another framed panel.
+Use injected `Panel` for a framed page region. Pass `sections` as an array. A section with `label` or `icon` appears in the full-width (`w-full`) header link tab strip with a `1px` active underline; one unlabeled section hides the strip. A section can also declare `title`, `description`, `icon` and `actions`, which the panel renders as that section's header. Render each section in its own slot, such as `#general`, and use `#general-header` when you need custom header content instead of the declarative fields. `#footer` is shared by the panel. The topmost tab strip or header uses the muted surface and divider; a header below tabs stays on the content surface. Hidden sections stay mounted by default. The caller owns the selected section and can synchronize it with the URL query. When placing a `DataTable` directly inside a `Panel` section, pass `:bordered="false"` on `DataTable` with `body-class="!p-0"` on the panel so borders do not double up, and pass `:sync-url-page="false"` on multi-tab panels sharing one URL. Use auto-fit (`w-fit`) native pill `UTabs` (`variant="pill" color="primary" data-secondary-navigation`) with its elevated neutral active pill for secondary sections inside the content body, without nesting another framed panel.
 
 Section `actions` take the same `HeaderAction` objects as the shell header registries, including `component`, `show`, `permission`, `loading`, `disabled`, `to` and `submit`, so a section header can host a widget rather than only a button. Put controls that belong to that tab or panel there, such as a reload of the panel content, a preview, or an upload. Record mutations such as Save, Delete and Reset stay on the shell header action bar. From `md` the title and both action clusters share one row; below `md` the title always keeps its own row and the left and right action clusters move to a separate bordered tier, matching the DataTable toolbar.
 
@@ -644,7 +644,7 @@ const handleClick = () => {
 **All Enfyra composables are automatically injected and available globally:**
 
 **API & Data:**
-- `useApi()` - Custom API wrapper with error handling (recommended)
+- `useApi()` - Strictly imperative API wrapper with error handling (`no immediate` or `disableBatch` options; call `execute()` / `refresh()` explicitly)
 - `useSchema()` - Schema validation and form generation
 - `useFilterQuery()` - Advanced filtering and querying  [Filter System Guide](./filter-system.md)
 - `useDataTableColumns()` - Data table column management
@@ -654,13 +654,15 @@ const handleClick = () => {
 - `usePermissions()` - Permission checking and validation
 
 **UI & State Management:**
-- `useHeaderActionRegistry()` - Register header actions
+- `useHeaderActionRegistry()` - Register header actions (labels render automatically on tablet/desktop viewports)
 - `useSubHeaderActionRegistry()` - Register sub-header actions  
 - `useAccountPanelRegistry()` - Register rows in the sidebar account panel
 - `useMenuNotificationRegistry()` - Register sidebar menu notification counts or dots
 - `useScreen()` - Screen size and responsive utilities
-- `useGlobalState()` - Global state management
-- `useConfirm()` - Confirmation dialogs
+- `useMounted()` - Returns `{ isMounted }` for safe client/mount guards
+- `useGlobalState()` - Global state management (press `Cmd+K` / `Ctrl+K` anywhere in the shell to open the Command Palette)
+- `useConfirm()` - Confirmation dialogs (supports optional `tone` `'primary' | 'danger' | 'warning'` and `variant` `'default' | 'unsaved'`)
+- `useNotify()` - App toast helper (`success`/`error`/`warning`/`info`), safe to call outside `setup()` after app mount
 
 ### Nuxt Composables (Global Access)
 **All Nuxt composables are available without import:**
@@ -783,11 +785,8 @@ if (hasPermission('/users', 'POST')) {
 }
 
 // Notifications
-const toast = useToast();
-toast.add({
-  title: 'Success!',
-  color: 'success'
-});
+const notify = useNotify();
+await notify.success('Success!');
 
 // Navigation
 const router = useRouter();

@@ -552,7 +552,7 @@ Sử dụng `USkeleton` hoặc các thành phần tải được chia sẻ để
 
 Page extension kế thừa dashboard shell native: khung inset và header đứng yên, chỉ phần thân cuộn, nội dung được căn giữa trong container tối đa 75rem (1200px). Đăng ký tiêu đề và hành động trang qua shell registry. Tiêu đề và nội dung dùng cùng chiều rộng; `eapp-page-constrained` và `eapp-page-constrained-wide` tuân theo giới hạn chung này. Workspace dùng nền trung tính dịu với tint theme rất nhẹ ở cả light và dark mode, còn vùng nội dung có khung giữ bề mặt mặc định. Dùng `eapp-form-region` hoặc `eapp-bordered-region` để form đứng riêng hay vùng dữ liệu có một border trung tính, radius chung và nền nội dung mặc định. Bảng, panel tabs, drawer và modal đã có khung riêng nên nội dung bên trong giữ phẳng.
 
-Dùng `Panel` được inject sẵn cho một vùng nội dung có khung. Luôn truyền `sections` dạng mảng. Section có `label` hoặc `icon` sẽ hiện trong tab strip; nếu chỉ có một section không có label thì tab strip được ẩn. Mỗi section cũng có thể khai báo `title`, `description`, `icon` và `actions`; panel sẽ render các field này thành header của section đó. Render từng section bằng slot riêng, ví dụ `#general`, và dùng `#general-header` khi cần nội dung header tùy biến thay cho các field khai báo. `#footer` là footer chung của panel. Tab strip hoặc header nằm trên cùng dùng nền muted và divider; header nằm dưới tab giữ nền nội dung. Các section ẩn mặc định vẫn mounted. Trang tự quản lý section đang chọn và có thể đồng bộ với URL query. Với nhóm con bên trong panel, dùng `UTabs` native dạng pill phẳng, tránh lồng thêm panel có border.
+Dùng `Panel` được inject sẵn cho một vùng nội dung có khung. Luôn truyền `sections` dạng mảng. Section có `label` hoặc `icon` sẽ hiện trong thanh tab gạch chân `1px` toàn chiều rộng (`w-full`) ở header; nếu chỉ có một section không có label thì tab strip được ẩn. Mỗi section cũng có thể khai báo `title`, `description`, `icon` và `actions`; panel sẽ render các field này thành header của section đó. Render từng section bằng slot riêng, ví dụ `#general`, và dùng `#general-header` khi cần nội dung header tùy biến thay cho các field khai báo. `#footer` là footer chung của panel. Tab strip hoặc header nằm trên cùng dùng nền muted và divider; header nằm dưới tab giữ nền nội dung. Các section ẩn mặc định vẫn mounted. Trang tự quản lý section đang chọn và có thể đồng bộ với URL query. Khi đặt `DataTable` trực tiếp bên trong section của `Panel`, truyền `:bordered="false"` cho `DataTable` và `body-class="!p-0"` cho `Panel` để tránh viền kép, đồng thời truyền `:sync-url-page="false"` khi các tab dùng chung một URL. Với điều hướng phụ trong thân trang, dùng `UTabs` native dạng pill co vừa nội dung (`w-fit`, `variant="pill" color="primary" data-secondary-navigation`) với tab đang chọn nổi khối trung tính, tránh lồng thêm panel có viền.
 
 `actions` của section nhận cùng object `HeaderAction` như registry header của shell, gồm `component`, `show`, `permission`, `loading`, `disabled`, `to` và `submit`, nên header của section có thể chứa widget chứ không chỉ nút. Đặt ở đây những control thuộc riêng tab hoặc panel đó, ví dụ reload nội dung panel, preview, hay upload. Các thao tác ghi dữ liệu như Save, Delete và Reset vẫn nằm trên thanh header action của shell. Từ `md`, tiêu đề và cả hai cụm action chung một hàng; dưới `md`, tiêu đề luôn giữ hàng riêng và cụm action trái/phải xuống một tầng có border riêng, giống toolbar của DataTable.
 
@@ -639,7 +639,7 @@ const handleClick = () => {
 **Tất cả các thành phần kết hợp Enfyra được tự động đưa vào và có sẵn trên toàn cầu:**
 
 **API & Dữ liệu:**
-- `useApi()` - Trình bao bọc API tùy chỉnh có xử lý lỗi (được khuyến nghị)
+- `useApi()` - Trình bao bọc API kiểu gọi chủ động (imperative thuần túy, không có tùy chọn `immediate` hay `disableBatch`; luôn gọi `execute()` / `refresh()` rõ ràng)
 - `useSchema()` - Xác thực lược đồ và tạo biểu mẫu
 - `useFilterQuery()` - Lọc và truy vấn nâng cao [Hướng dẫn hệ thống bộ lọc](./filter-system.md)
 - `useDataTableColumns()` - Quản lý cột bảng dữ liệu
@@ -649,13 +649,15 @@ const handleClick = () => {
 - `usePermissions()` - Kiểm tra và xác thực quyền
 
 **Quản lý giao diện người dùng và trạng thái:**
-- `useHeaderActionRegistry()` - Đăng ký các hành động tiêu đề
+- `useHeaderActionRegistry()` - Đăng ký các hành động tiêu đề (tự hiển thị nhãn trên tablet và desktop)
 - `useSubHeaderActionRegistry()` - Đăng ký các hành động tiêu đề phụ  
 - `useAccountPanelRegistry()` - Đăng ký các hàng trong bảng tài khoản thanh bên
 - `useMenuNotificationRegistry()` - Đăng ký số lượng hoặc dấu chấm thông báo trên menu bên
 - `useScreen()` - Kích thước màn hình và các tiện ích đáp ứng
-- `useGlobalState()` - Quản lý nhà nước toàn cầu
-- `useConfirm()` - Hộp thoại xác nhận
+- `useMounted()` - Trả về `{ isMounted }` để kiểm tra trạng thái mount an toàn
+- `useGlobalState()` - Quản lý trạng thái toàn cục (nhấn `Cmd+K` / `Ctrl+K` trong shell để mở Command Palette)
+- `useConfirm()` - Hộp thoại xác nhận (hỗ trợ tùy chọn `tone` `'primary' | 'danger' | 'warning'` và `variant` `'default' | 'unsaved'`)
+- `useNotify()` - Helper thông báo (`success`/`error`/`warning`/`info`), an toàn khi gọi ngoài `setup()` sau khi ứng dụng đã mount
 
 ### Thành phần kết hợp Nuxt (Truy cập toàn cầu)
 **Tất cả các thành phần kết hợp Nuxt đều có sẵn mà không cần nhập:**
@@ -775,11 +777,8 @@ if (hasPermission('/users', 'POST')) {
 }
 
 // Notifications
-const toast = useToast();
-toast.add({
-  title: 'Success!',
-  color: 'success'
-});
+const notify = useNotify();
+await notify.success('Success!');
 
 // Navigation
 const router = useRouter();

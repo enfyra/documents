@@ -28,7 +28,7 @@ Nguyên tắc ngắn gọn là: chọn màu theo ý nghĩa, không chọn theo t
 | Quay lại, làm mới, lọc, đóng hoặc hành động phụ | `<UButton color="neutral" variant="outline" />` hoặc `variant="ghost"` |
 | Hành động phá hủy dữ liệu | `<UButton color="error" />` |
 | Badge trạng thái | `<UBadge color="success|warning|error|info|neutral" variant="soft" />` |
-| Card hoặc panel thông thường | `eapp-surface-card` |
+| Card hoặc vùng khung trung tính độc lập | `eapp-bordered-region` (hoặc `eapp-surface-card` bên trong overlay) |
 | Bề mặt lõm bên trong hoặc nền của thanh đo | `eapp-surface-muted` |
 | Hiệu ứng hover cho hàng/card có thể nhấp | `eapp-surface-hover` |
 | Tiêu đề hoặc giá trị chính | `eapp-text-primary` |
@@ -88,26 +88,27 @@ Với nội dung giữ chỗ trong lúc tải, hãy dùng `USkeleton` hoặc cá
 
 ## Tab
 
-Dùng `UTabs` cho các khu vực của trang, panel cài đặt và biểu mẫu nhiều bước. Enfyra định kiểu chung cho chỉ báo tab đang hoạt động và chưa hoạt động, nên tab trong extension sẽ tự động đồng bộ với các trang hệ thống.
+Dùng tab gạch chân ở header của `Panel` (`w-full`, gạch chân active `1px`) cho các phân khu cấp trang, và dùng `UTabs` kiểu `pill` cho điều hướng phụ trong thân trang. `UTabs` độc lập luôn co theo nội dung (`w-fit`), dùng khay bo tròn trung tính với tab đang chọn nổi khối trung tính (`--tabs-pill-active-bg` / `--tabs-pill-active-ring`), chữ chính (`--text-primary`) và icon đầu tab đang chọn mang màu nhấn theme ở cả sáng và tối. Ứng dụng tự quản lý toàn bộ kiểu dáng `UTabs`, vì vậy tránh ghi đè `ui` hoặc tự dựng thanh tab riêng.
 
 ```vue
 <UTabs
   v-model="activeTab"
+  variant="pill"
+  color="primary"
+  data-secondary-navigation
   :items="[
-    { label: 'Tổng quan', icon: '', value: 'overview' },
-    { label: 'Hoạt động', icon: '', value: 'activity' }
+    { label: 'Tổng quan', icon: 'lucide:layout-grid', value: 'overview' },
+    { label: 'Hoạt động', icon: 'lucide:activity', value: 'activity' }
   ]"
 />
 ```
 
-Tránh tự tạo thanh tab trừ khi bố cục thực sự không phải là giao diện dạng tab.
-
 ## Card và danh sách
 
-Dùng bề mặt trung tính cho nội dung thông thường:
+Bên trong shell quản trị, `eapp-surface-card` được làm phẳng để nội dung lồng nhau không tạo viền kép. Hãy dùng `eapp-bordered-region` kèm padding (`p-4`) cho card số liệu, khối lọc hoặc khung form đứng độc lập:
 
 ```vue
-<article class="eapp-surface-card p-4">
+<article class="eapp-bordered-region p-4">
   <div class="flex items-start justify-between gap-3">
     <div>
       <p class="text-sm eapp-text-tertiary">Dự án</p>

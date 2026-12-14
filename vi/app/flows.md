@@ -33,32 +33,30 @@ Sau khi lưu, bạn sẽ được chuyển hướng đến trình chỉnh sửa 
 
 ## Trình chỉnh sửa luồng
 
-Trang soạn thảo có ba phần:
+Trang chỉnh sửa được tổ chức thành bốn tab trong `CommonPanel` (`?tab=...`): **Settings**, **Steps**, **Triggers** và **History**. Bạn có thể chuyển tab mà không mất thay đổi chưa lưu; nút **Run Now** trên header kích hoạt luồng thủ công và hệ thống hỗ trợ đồng nhất cả `id` (SQL) lẫn `_id` (MongoDB) cho luồng, bước và lịch sử thực thi.
 
-### Cài đặt luồng (trên cùng)
+### Settings
 
-Chỉnh sửa tên luồng, mô tả, loại trình kích hoạt, cấu hình trình kích hoạt và thời gian chờ. Phần cấu hình trình kích hoạt thay đổi linh hoạt:
-- **Lịch trình**: Nhập biểu thức cron + thả xuống múi giờ
-- **Hướng dẫn sử dụng**: Không cần cấu hình. Kích hoạt thông qua "Chạy ngay", API hoặc `@TRIGGER()` từ trình xử lý/hook
+Chỉnh sửa tên luồng, mô tả, thời gian chờ (timeout) và trạng thái bật/tắt, sau đó bấm **Lưu** trên header để lưu thay đổi.
 
-Nhấp vào **Lưu** trong tiêu đề để tiếp tục thay đổi.
+### Steps
 
-### Các bước trong quy trình (canvas)
-
-Canvas luồng trực quan được cung cấp bởi Vue Flow hiển thị:
-- **Nút kích hoạt** (màu hổ phách) ở trên cùng — hiển thị loại và cấu hình trình kích hoạt
-- **Nút bước gốc** được kết nối theo chiều dọc ở giữa — thực hiện tuần tự
-- **Nút điều kiện** chia thành hai nhánh:
-  - **Nhánh thật** (bên phải, cạnh màu xanh lá cây) — các bước chạy khi điều kiện đúng
-  - **Nhánh sai** (bên trái, cạnh màu đỏ) — các bước chạy khi điều kiện sai
-- **Huy hiệu nhánh** trên các nút bước cho biết chúng thuộc nhánh nào (màu xanh lá cây "đúng" / màu đỏ "sai")
+Canvas luồng trực quan chạy trên Vue Flow (`FlowCanvas`) hiển thị:
+- **Nút kích hoạt** (màu hổ phách) ở trên cùng — tóm tắt cấu hình trigger của luồng
+- **Nút bước gốc** kết nối theo chiều dọc ở giữa — thực hiện tuần tự
+- **Nút điều kiện** rẽ hai nhánh **Nhánh đúng** (cạnh xanh lá) và **Nhánh sai** (cạnh đỏ), hỗ trợ lồng nhiều tầng điều kiện đệ quy bên trong từng nhánh
+- **Huy hiệu nhánh** trên nút bước cho biết nhánh thực thi ("true" / "false")
 - **Nút "Thêm bước"** (nét đứt) ở dưới cùng — nhấp để thêm bước mới
 
 **Nhấp vào nút bước bất kỳ** để mở ngăn soạn thảo bước.
 
-### Lịch sử thực thi (dưới cùng)
+### Triggers
 
-Hiển thị luồng chạy gần đây với:
+Quản lý trigger kích hoạt của luồng (Lịch trình cron + múi giờ hoặc Thủ công / Webhook).
+
+### History
+
+Hiển thị các lần chạy gần đây của luồng với:
 - Huy hiệu trạng thái (đang chờ xử lý, đang chạy, đã hoàn thành, không thành công, đã hủy)
 - Thời gian bắt đầu
 - Thời lượng
@@ -68,8 +66,6 @@ Hiển thị luồng chạy gần đây với:
   - Luồng dừng ở bước nào (có lý do nếu thất bại)
   - Danh sách các bước đã hoàn thành
   - Thông báo lỗi và dấu vết ngăn xếp nếu thất bại
-
-Nút **Chạy ngay** trong tiêu đề phụ sẽ kích hoạt quy trình theo cách thủ công.
 
 ## Ngăn kéo trình chỉnh sửa bước
 

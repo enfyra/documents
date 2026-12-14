@@ -4,8 +4,8 @@ Storage Management allows you to organize and manage files and folders in your a
 
 ## Accessing Storage Management
 
-1. Navigate to **Storage  Management** in the sidebar
-2. You'll see the file management interface with folders and files
+1. Navigate to **Storage Management** in the sidebar
+2. Both the root manager and nested folder views use a consistent **File Manager** page header and display the folder/file interface with separate folder (`folderTotal`) and file (`fileTotal`) counts
 
 ## Routes
 
@@ -44,40 +44,31 @@ Storage Management allows you to organize and manage files and folders in your a
 
 ## Creating Folders
 
-### From Storage Management Page
+### From File Manager (`FileManagerToolbar`)
 
-1. Click the **"New Folder"** button in the header (next to Upload Files)
+1. Click the promoted **"New folder"** button in the File Manager toolbar (or in the header actions)
 2. A modal will open asking for folder name
 3. Enter the folder name
-4. Click **"Create"** to create the folder at root level
-
-### From Folder Details Page
-
-1. Navigate into a folder
-2. Click the **"New Folder"** button
-3. Enter the folder name
-4. The new folder will be created inside the current folder
+4. Click **"Create"** to create the folder at root level or inside the currently opened folder
 
 ## Viewing Files and Folders
 
 ### Grid View (Default)
 
-- Files and folders are displayed as cards
-- Each card shows:
-  - Icon (folder icon for folders, file type icon for files)
-  - Name
-  - Additional metadata (for files)
+- Folders and files are displayed as cards
+- Each card shows its icon (folder icon or file type icon), name, and metadata
+- Context action menus on cards are hidden automatically while move mode is active
 
 ### List View
 
-- Click the **"List View"** button in the subheader to switch to list view
-- Files and folders are displayed in a table format
-- Shows more detailed information
+- Use the view switcher in the toolbar to switch to **List View**
+- Both folders and files render in structured table format (`DataTable`) with detailed metadata
+- Folders appear with their own tabular columns and remain navigable with a click
 
 ### Switching Views
 
-- Use the view toggle button in the subheader (left side)
-- Toggle between Grid View and List View
+- Use the Grid / List view toggle in `FileManagerToolbar`
+- Switch anytime between Grid View and List View with separate `folderTotal` and `fileTotal` counts preserved
 
 ## Managing Files
 

@@ -42,19 +42,21 @@ The header row always shows the required dataset heading and the record count on
 |---|---|
 | `headerName` | Required dataset heading. Every DataTable needs one. |
 | `headerDescription` | Optional supporting line under the heading and record count. |
+| `bordered` | Optional card frame border and rounded corners. Defaults to `true`; pass `:bordered="false"` inside a `Panel` section with `body-class="!p-0"` for flush placement. |
+| `syncUrlPage` | Sync current page with the URL query string. Defaults to `true`; pass `:sync-url-page="false"` on multi-tab panels sharing one URL. |
 | `reload` | Optional reload handler. Off by default; the icon-only reload button appears only when this prop is passed, after Columns. |
 | `reloadLoading` | Pending state for the reload button; falls back to `loading`. |
 | `searchable` | Render the table-owned search field; off by default. |
 | `searchPlaceholder` | Placeholder and accessible label for the table-owned search field. |
 | `searchLabel` | Explicit accessible label for the table-owned search field. |
 
-The record count renders beside the heading in offset mode. In cursor mode it appears only when you pass a server total through `recordCount` or `paginationConfig.total`, so load a `filterCount` (or equivalent) alongside the page when the cursor list has a meaningful population total, and never invent one.
+The record count renders beside the heading in offset mode (using singular `1 record` and plural `N records`). In cursor mode it appears only when you pass a server total through `recordCount` or `paginationConfig.total`, so load a `filterCount` (or equivalent) alongside the page when the cursor list has a meaningful population total, and never invent one.
 
-Search is a table prop, not caller markup. Pass `searchable` and bind `v-model:search` to your query ref; the table renders `CommonSearchField`, so the field matches Collections and every other list without custom input, button or field-group styling. Listen to `@search` when submission should trigger the request, and reset the page to 1 in that handler. Use `#toolbar` only for extra controls such as a quick filter, never for the search field itself.
+Search is a table prop, not caller markup. Pass `searchable` and bind `v-model:search` to your query ref; the table renders `CommonSearchField` (including a trailing clear `×` button when non-empty), so the field matches Collections and every other list without custom input, button or field-group styling. When a search returns no rows, the default `#empty` state is search-aware and offers a `Clear search` button. Listen to `@search` when submission should trigger the request, and reset the page to 1 in that handler. Use `#toolbar` only for extra controls such as a quick filter, never for the search field itself.
 
-The toolbar has no horizontal padding, so every tier divider spans the full table width. On desktop the heading, the record count beside it, and the action cluster share one header row; the optional Search is a solo row directly below. Below `md` the heading keeps its own row, the record count moves to the left of a second tier with the action cluster on the right, and the full-width Search follows as its own row. Custom controls belong in `#toolbar-actions`; never register them beside the search field, and do not use `#toolbar` for the search itself. A list page renders the table as its own surface; do not nest it inside a panel.
+The toolbar has no horizontal padding, so every tier divider spans the full table width. On desktop the heading, the record count beside it, and the action cluster share one header row; the optional Search is a solo row directly below. Below `md` the heading keeps its own row, the record count moves to the left of a second tier with the action cluster on the right, and the full-width Search follows as its own row. Custom controls belong in `#toolbar-actions`; never register them beside the search field, and do not use `#toolbar` for the search itself. A list page renders the table as its own surface; when nesting inside a `Panel` section with `body-class="!p-0"`, pass `:bordered="false"` so the panel owns the outer frame without double borders.
 
-Selection bulk actions belong in `#toolbar-actions` at every viewport and are icon-only: one error-outline square trash button, with no Clear button and no selected-count text inside the cluster. Report the selection count through `#pagination-summary` instead.
+Selection bulk actions (`DataTableBulkActions`) belong in `#toolbar-actions` at every viewport and display a selected-count badge (`N selected`), an error-outline Delete button, and an optional Clear button (`@clear`). Keep page-level selection summaries in `#pagination-summary` if additional detail is needed.
 
 The footer keeps the current range on the left and page-size/navigation on the right at desktop widths. On mobile the range/selector remain on the first row and navigation moves to the separated second row. See [Settings quick search](./settings-search.md) for the built-in single-field mapping and submitted URL behavior.
 
@@ -78,7 +80,7 @@ Offset uses `v-model:page`. Cursor binds the committed `:page` and handles `@upd
 
 Both control modes occupy the same position: after the page-size selector on the right at desktop widths, and centered on a second row below 768px. The mobile row has a full-width separator and a horizontally scrollable control strip. Buttons remain visible without wrapping. Cursor buttons are 32px high, matching the page-size select. Raw `UPagination` outside DataTable retains Nuxt UI defaults.
 
-The main footer stays in normal flow. When it leaves the viewport and its table remains visible, a fixed mini pager appears. Cursor uses this same handoff at all widths, displaying Previous/Next and the current range; offset uses numbered controls. Main and mini controls never appear together. The mini shares page, loading and end-of-data state with the main footer, and keeps controls left/range right on one row. Set `paginationConfig.floating: false` to disable it. Persist page size under one stable key per list if needed.
+The main footer stays in normal flow. When it leaves the viewport and its table remains visible, a fixed `fit-content` mini pager (`.eapp-pagination-mini`) appears. Cursor uses this same handoff at all widths, displaying Previous/Next and the current range; offset uses numbered controls. Main and mini controls never appear together. The mini shares page, loading and end-of-data state with the main footer, and keeps controls left/range right on one row. Set `paginationConfig.floating: false` to disable it. Persist page size under one stable key per list if needed.
 
 ## Fetch numbered pages from the server
 
@@ -237,7 +239,7 @@ The supported cursor contract is `hasNextPage`, optional current-page `rowCount`
 
 ## Customize columns and selection
 
-Columns visibility is enabled by default, including in extensions. Pass all column definitions and bind `v-model:column-visibility` when the page must retain hidden columns. Built-in Settings tables also keep Columns enabled; `/data/<table>` persists visibility per table.
+Columns visibility is enabled by default, including in extensions; the visibility menu guards against hiding the last hideable column and provides a `Reset columns` action. Pass the full column definition list and use `v-model:column-visibility` when the page must retain hidden columns. Built-in Settings tables also keep Columns enabled; `/data/<table>` persists visibility per table.
 
 `useDataTableColumns().buildActionsColumn({ actions })` builds a row `…` menu from a fixed action list or a function of the record.
 

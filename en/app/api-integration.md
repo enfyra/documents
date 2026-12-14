@@ -17,9 +17,9 @@ ${API_URL}/api/${endpoint}
 ## API Composable Overview
 
 The Enfyra app provides:
-- `useApi()` - Local API composable with enhanced error handling (recommended)
+- `useApi()` - Strictly imperative local API composable with enhanced error handling (no `immediate` or `disableBatch` options; always trigger via `execute()` or `refresh()`)
+- `useNotify()` - App notification helper (`success`/`error`/`warning`/`info`), safe to call outside `setup()` after app mount
 - Built-in TypeScript support and error handling
-- Manual execution control (must call `execute()` to run requests)
 - Support for file uploads and batch operations
 
 ## useApi Composable (Recommended)
@@ -110,7 +110,7 @@ watch(currentPage, () => {
 
 ```vue
 <script setup>
-const toast = useToast();
+const notify = useNotify();
 
 // Create new record
 // POST request to: ${API_URL}/enfyra/api/enfyra_user
@@ -126,11 +126,7 @@ const createUser = async (userData) => {
     throw new Error(error.value.message);
   }
   
-  toast.add({
-    title: 'Success',
-    description: `User created successfully`,
-    color: 'success'
-  });
+  await notify.success('Success', 'User created successfully');
   
   return data.value;
 };

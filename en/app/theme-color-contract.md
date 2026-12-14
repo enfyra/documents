@@ -24,7 +24,7 @@ The short rule is: choose colors by meaning, not by palette name. Do not pick `g
 | Back, refresh, filter, close, or secondary action | `<UButton color="neutral" variant="outline" />` or `variant="ghost"` |
 | Destructive action | `<UButton color="error" />` |
 | Status badge | `<UBadge color="success|warning|error|info|neutral" variant="soft" />` |
-| Normal card or panel | `eapp-surface-card` |
+| Normal framed card or standalone region | `eapp-bordered-region` (or `eapp-surface-card` inside non-shell overlays) |
 | Recessed inner surface or meter track | `eapp-surface-muted` |
 | Clickable row/card hover | `eapp-surface-hover` |
 | Heading or primary value | `eapp-text-primary` |
@@ -84,26 +84,27 @@ For loading placeholders, use `USkeleton` or shared loading components. The app 
 
 ## Tabs
 
-Use `UTabs` for page sections, settings panels, and multi-step forms. Enfyra styles active and inactive tab indicators globally, so extension tabs match system pages automatically.
+Use `Panel` header link tabs (`w-full`, `1px` active underline) for top-level page sections, and native pill `UTabs` for secondary body navigation. Standalone `UTabs` are auto-fit (`w-fit`) so the pill tray wraps its items cleanly, rendering an elevated neutral active pill (`--tabs-pill-active-bg` / `--tabs-pill-active-ring`), primary text (`--text-primary`), and a semantic theme-primary active leading icon in both light and dark modes. eApp owns all tab chrome globally, so avoid custom `ui` indicator/color overrides or custom tab bars.
 
 ```vue
 <UTabs
   v-model="activeTab"
+  variant="pill"
+  color="primary"
+  data-secondary-navigation
   :items="[
-    { label: 'Overview', icon: '', value: 'overview' },
-    { label: 'Activity', icon: '', value: 'activity' }
+    { label: 'Overview', icon: 'lucide:layout-grid', value: 'overview' },
+    { label: 'Activity', icon: 'lucide:activity', value: 'activity' }
   ]"
 />
 ```
 
-Avoid custom tab bars unless the layout is not really a tabbed interface.
-
 ## Cards And Lists
 
-Use neutral surfaces for normal content:
+`eapp-surface-card` is flattened inside the admin shell so nested panel content stays flush without duplicate borders. Use `eapp-bordered-region` with explicit padding (`p-4`) when you need a standalone framed metric card, filter block, or form container:
 
 ```vue
-<article class="eapp-surface-card p-4">
+<article class="eapp-bordered-region p-4">
   <div class="flex items-start justify-between gap-3">
     <div>
       <p class="text-sm eapp-text-tertiary">Projects</p>

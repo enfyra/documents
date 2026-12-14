@@ -11,7 +11,6 @@ Hệ thống đầu trang cho phép bạn đăng ký nội dung đầu trang tù
 - [Tổng quan](#tong-quan)
 - [Cách dùng cơ bản](#cach-dung-co-ban)
 - [Các biến thể đầu trang](#cac-bien-the-dau-trang)
-- [Tùy chọn gradient](#tuy-chon-gradient)
 - [Biểu tượng đầu dòng](#bieu-tuong-dau-dong)
 - [Hiển thị số liệu](#hien-thi-so-lieu)
 - [Tính năng nâng cao](#tinh-nang-nang-cao)
@@ -41,8 +40,7 @@ const { registerPageHeader } = usePageHeaderRegistry();
 registerPageHeader({
   title: "Dashboard",
   description: "Welcome to your dashboard",
-  variant: "minimal",
-  gradient: "cyan"
+  variant: "minimal"
 });
 </script>
 ```
@@ -56,8 +54,7 @@ const { registerPageHeader } = usePageHeaderRegistry();
 registerPageHeader({
   title: "User Management",
   description: "Manage user accounts, roles, and permissions",
-  variant: "default",
-  gradient: "blue"
+  variant: "default"
 });
 </script>
 ```
@@ -72,8 +69,7 @@ Bố cục tiêu chuẩn gồm tiêu đề, mô tả và số liệu không bắ
 registerPageHeader({
   title: "Collections",
   description: "Manage your data collections",
-  variant: "default",
-  gradient: "purple"
+  variant: "default"
 });
 ```
 
@@ -84,8 +80,7 @@ Dùng cùng bố cục header native như `default`. Bỏ `description` và `sta
 ```vue
 registerPageHeader({
   title: "Dashboard",
-  variant: "minimal",
-  gradient: "cyan"
+  variant: "minimal"
 });
 ```
 
@@ -98,29 +93,10 @@ registerPageHeader({
   title: "Analytics",
   description: "View your analytics data",
   variant: "stats-focus",
-  gradient: "blue",
   stats: [
     { label: "Total Users", value: 1250 },
     { label: "Active Sessions", value: 42 }
   ]
-});
-```
-
-## Tùy chọn gradient
-
-`gradient` nhận `purple`, `blue`, `cyan` hoặc `none`, mặc định là `none`. Header native luôn render nền main theo theme với mọi giá trị; tùy chọn này không tạo dải màu hoặc ô biểu tượng riêng. Chọn màu primary qua phần Appearance của app.
-
-```vue
-// Native theme surface
-registerPageHeader({
-  title: "Settings",
-  gradient: "purple"
-});
-
-// Default appearance
-registerPageHeader({
-  title: "Simple Page",
-  gradient: "none"
 });
 ```
 
@@ -212,7 +188,6 @@ watch([tableName, recordCount], ([name, count]) => {
   registerPageHeader({
     title: `${name} data`,
     description: "Browse and manage records",
-    gradient: "purple",
     stats: [
       { label: "Total", value: count },
     ],
@@ -261,7 +236,6 @@ watch(
       title: `${name} data`,
       description: `Browse and manage ${name} records`,
       variant: "default",
-      gradient: "blue",
       stats: [
         { label: "Total Records", value: records.value?.meta?.totalCount ?? 0 },
         { label: "Showing", value: records.value?.data?.length ?? 0 },
@@ -289,8 +263,7 @@ const { registerPageHeader } = usePageHeaderRegistry();
 registerPageHeader({
   title: "Settings",
   description: "Configure application settings and preferences",
-  variant: "minimal",
-  gradient: "purple"
+  variant: "minimal"
 });
 </script>
 ```
@@ -316,7 +289,6 @@ watch([totalUsers, activeUsers, revenue], () => {
     title: "Analytics",
     description: "Real-time analytics and insights",
     variant: "stats-focus",
-    gradient: "cyan",
     stats: [
       { label: "Total Users", value: totalUsers.value.toLocaleString() },
       { label: "Active Now", value: activeUsers.value },
@@ -352,9 +324,7 @@ onMounted(async () => {
 
 ### 2. Để theme quản lý giao diện header
 
-```javascript
-{ gradient: "none" }
-```
+Bề mặt header và màu biểu tượng đầu dòng tự động theo theme đang chọn của ứng dụng. Hãy đổi màu nhấn ở phần Appearance thay vì truyền thuộc tính màu theo từng trang.
 
 ### 3. Viết mô tả ngắn gọn
 
@@ -401,7 +371,6 @@ interface PageHeaderConfig {
   description?: string;                    // Page description
   stats?: PageHeaderStat[];                // Statistics to display
   variant?: "default" | "minimal" | "stats-focus";  // Layout variant
-  gradient?: "purple" | "blue" | "cyan" | "none";   // Accepted config; appearance remains theme-owned
   leadingIcon?: string;                    // Icon name; if omitted, menu icon for route may be used
   hideLeadingIcon?: boolean;               // If true, no leading icon
 }

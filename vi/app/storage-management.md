@@ -9,7 +9,7 @@ Quản lý lưu trữ cho phép bạn sắp xếp và quản lý các tệp và 
 ## Truy cập Quản lý lưu trữ
 
 1. Điều hướng đến **Quản lý lưu trữ** trong thanh bên
-2. Bạn sẽ thấy giao diện quản lý file với các thư mục và tập tin
+2. Cả trang gốc lẫn trang thư mục con đều dùng tiêu đề thống nhất (**File Manager**) và hiển thị riêng tổng số thư mục (`folderTotal`) và tập tin (`fileTotal`)
 
 ## Tuyến đường
 
@@ -48,40 +48,31 @@ Quản lý lưu trữ cho phép bạn sắp xếp và quản lý các tệp và 
 
 ## Tạo thư mục
 
-### Từ Trang quản lý lưu trữ
+### Từ thanh công cụ File Manager (`FileManagerToolbar`)
 
-1. Nhấp vào nút **"Thư mục mới"** trong tiêu đề (bên cạnh Tải tệp lên)
-2. Một phương thức sẽ mở ra hỏi tên thư mục
+1. Nhấp vào nút **"Thư mục mới"** (nút thao tác chính trong thanh công cụ `FileManagerToolbar` hoặc trên header)
+2. Một hộp thoại sẽ mở ra hỏi tên thư mục
 3. Nhập tên thư mục
-4. Nhấp vào **"Tạo"** để tạo thư mục ở cấp độ gốc
-
-### Từ trang chi tiết thư mục
-
-1. Điều hướng vào một thư mục
-2. Nhấp vào nút **"Thư mục mới"**
-3. Nhập tên thư mục
-4. Thư mục mới sẽ được tạo bên trong thư mục hiện tại
+4. Nhấp vào **"Tạo"** để tạo thư mục tại cấp gốc hoặc bên trong thư mục đang mở
 
 ## Xem tập tin và thư mục
 
 ### Chế độ xem lưới (Mặc định)
 
-- Các tập tin và thư mục được hiển thị dưới dạng thẻ
-- Mỗi thẻ thể hiện:
-  - Icon (biểu tượng thư mục cho thư mục, biểu tượng loại file cho file)
-  - Tên
-  - Siêu dữ liệu bổ sung (cho tệp)
+- Cả thư mục và tập tin được hiển thị dưới dạng thẻ (card)
+- Mỗi thẻ hiển thị biểu tượng (thư mục hoặc loại tập tin), tên và thông tin tóm tắt
+- Menu hành động trên từng thẻ được ẩn đi trong lúc chế độ di chuyển (move mode) đang bật để tránh thao tác nhầm
 
 ### Xem danh sách
 
-- Nhấp vào nút **"Xem danh sách"** trong tiêu đề phụ để chuyển sang chế độ xem danh sách
-- Các tập tin và thư mục được hiển thị dưới dạng bảng
-- Hiển thị thông tin chi tiết hơn
+- Chuyển chế độ bằng nút **Xem danh sách** trên thanh công cụ
+- Cả thư mục và tập tin đều hiển thị dưới dạng bảng (`DataTable`) với đầy đủ cột siêu dữ liệu
+- Thư mục trong chế độ danh sách vẫn nhấp để mở trực tiếp được
 
 ### Chuyển đổi chế độ xem
 
-- Sử dụng nút chuyển đổi chế độ xem ở tiêu đề phụ (bên trái)
-- Chuyển đổi giữa Chế độ xem lưới và Chế độ xem danh sách
+- Dùng nút chuyển Lưới / Danh sách ngay trong `FileManagerToolbar`
+- Có thể chuyển đổi qua lại giữa chế độ Lưới và Danh sách mà vẫn giữ bộ đếm `folderTotal` / `fileTotal` tách biệt
 
 ## Quản lý tập tin
 

@@ -19,9 +19,9 @@ ${API_URL}/api/${endpoint}
 ## Tổng quan về thành phần API
 
 Ứng dụng Enfyra cung cấp:
-- `useApi()` - API cục bộ có thể kết hợp với khả năng xử lý lỗi nâng cao (được khuyến nghị)
+- `useApi()` - Composable gọi API nội bộ theo kiểu chủ động (imperative thuần túy, không có tùy chọn `immediate` hay `disableBatch`; luôn kích hoạt qua `execute()` hoặc `refresh()`)
+- `useNotify()` - Helper thông báo (`success`/`error`/`warning`/`info`), an toàn khi gọi ngoài `setup()` sau khi ứng dụng đã mount
 - Tích hợp hỗ trợ TypeScript và xử lý lỗi
-- Kiểm soát thực thi thủ công (phải gọi `execute()` để chạy yêu cầu)
 - Hỗ trợ tải lên tập tin và hoạt động hàng loạt
 
 ## useApi có thể kết hợp (Được khuyến nghị)
@@ -107,7 +107,7 @@ watch(currentPage, () => {
 ### Các thao tác POST/PATCH/DELETE
 ```vue
 <script setup>
-const toast = useToast();
+const notify = useNotify();
 
 // Create new record
 // POST request to: ${API_URL}/enfyra/api/enfyra_user
@@ -123,11 +123,7 @@ const createUser = async (userData) => {
     throw new Error(error.value.message);
   }
   
-  toast.add({
-    title: 'Success',
-    description: `User created successfully`,
-    color: 'success'
-  });
+  await notify.success('Success', 'User created successfully');
   
   return data.value;
 };

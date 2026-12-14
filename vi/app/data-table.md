@@ -42,19 +42,21 @@ Hàng header luôn hiển thị tiêu đề dataset bắt buộc và số record
 |---|---|
 | `headerName` | Tiêu đề dataset, bắt buộc. Mọi DataTable đều cần prop này. |
 | `headerDescription` | Dòng mô tả phụ dưới tiêu đề và số record, tùy chọn. |
+| `bordered` | Khung viền và bo góc ngoài của bảng. Mặc định `true`; truyền `:bordered="false"` khi đặt bảng sát cạnh bên trong `Panel` với `body-class="!p-0"`. |
+| `syncUrlPage` | Đồng bộ trang hiện tại với URL query. Mặc định `true`; truyền `:sync-url-page="false"` khi panel có nhiều tab dùng chung một URL. |
 | `reload` | Handler reload tùy chọn. Mặc định tắt; nút reload icon-only chỉ xuất hiện khi truyền prop này, đứng sau Columns. |
 | `reloadLoading` | Trạng thái pending của nút reload; nếu không truyền thì dùng `loading`. |
 | `searchable` | Hiện ô search do bảng quản lý; mặc định tắt. |
 | `searchPlaceholder` | Placeholder và label truy cập cho ô search của bảng. |
 | `searchLabel` | Label truy cập riêng cho ô search của bảng. |
 
-Số record hiển thị cạnh tiêu đề ở chế độ offset. Ở chế độ cursor, số này chỉ hiện khi bạn truyền tổng số từ server qua `recordCount` hoặc `paginationConfig.total`; hãy tải thêm `filterCount` (hoặc tương đương) cùng trang khi danh sách cursor có tổng số có ý nghĩa, và không tự suy ra tổng.
+Số record hiển thị cạnh tiêu đề ở chế độ offset (dạng số ít `1 record` và số nhiều `N records`). Ở chế độ cursor, số này chỉ hiện khi bạn truyền tổng số từ server qua `recordCount` hoặc `paginationConfig.total`; hãy tải thêm `filterCount` (hoặc tương đương) cùng trang khi danh sách cursor có tổng số có ý nghĩa, và không tự suy ra tổng.
 
-Search là prop của bảng, không phải markup của caller. Truyền `searchable` và bind `v-model:search` vào query ref của bạn; bảng render `CommonSearchField`, nên ô search giống Collections và mọi danh sách khác mà không cần tự style input, nút hay field group. Dùng `@search` khi việc submit mới kích hoạt request, và reset page về 1 trong handler đó. Chỉ dùng `#toolbar` cho control phụ như quick filter, không đặt ô search ở đó.
+Search là prop của bảng, không phải markup của caller. Truyền `searchable` và bind `v-model:search` vào query ref của bạn; bảng render `CommonSearchField` (có sẵn nút xóa `×` ở cuối khi đang nhập), nên ô search giống Collections và mọi danh sách khác mà không cần tự style input, nút hay field group. Khi từ khóa tìm kiếm không khớp bản ghi nào, `#empty` mặc định sẽ hiển thị nút `Clear search`. Dùng `@search` khi việc submit mới kích hoạt request, và reset page về 1 trong handler đó. Chỉ dùng `#toolbar` cho control phụ như quick filter, không đặt ô search ở đó.
 
-Toolbar không có padding ngang, nên đường chia giữa các tầng chạy hết chiều rộng bảng. Trên desktop, tiêu đề, số record cạnh đó và cụm action nằm chung hàng header; ô Search tùy chọn là một hàng riêng ngay bên dưới. Dưới `md`, tiêu đề giữ hàng riêng, số record chuyển sang trái của tầng thứ hai cùng cụm action bên phải, rồi đến hàng Search full width. Control tùy biến đặt trong `#toolbar-actions`; không đăng ký cạnh ô search và không dùng `#toolbar` cho chính ô search. Trang danh sách render bảng như bề mặt độc lập; không lồng bảng vào panel.
+Toolbar không có padding ngang, nên đường chia giữa các tầng chạy hết chiều rộng bảng. Trên desktop, tiêu đề, số record cạnh đó và cụm action nằm chung hàng header; ô Search tùy chọn là một hàng riêng ngay bên dưới. Dưới `md`, tiêu đề giữ hàng riêng, số record chuyển sang trái của tầng thứ hai cùng cụm action bên phải, rồi đến hàng Search full width. Control tùy biến đặt trong `#toolbar-actions`; không đăng ký cạnh ô search và không dùng `#toolbar` cho chính ô search. Trang danh sách render bảng như bề mặt độc lập; khi đặt bên trong một section của `Panel` với `body-class="!p-0"`, hãy truyền `:bordered="false"` để không tạo khung viền kép.
 
-Hành động hàng loạt trên dòng đã chọn nằm trong `#toolbar-actions` ở mọi viewport và chỉ hiện icon: một nút thùng rác vuông kiểu error-outline, không có nút Clear và không có chữ đếm số dòng đã chọn trong cụm. Hiển thị số dòng đã chọn qua `#pagination-summary`.
+Hành động hàng loạt trên dòng đã chọn (`DataTableBulkActions`) nằm trong `#toolbar-actions` ở mọi viewport, gồm badge đếm số dòng đã chọn (`N selected`), nút Delete kiểu error-outline và nút Clear tùy chọn (`@clear`). Nếu cần ghi chú bổ sung ở cuối bảng, dùng `#pagination-summary`.
 
 Footer desktop giữ khoảng bản ghi bên trái, bộ chọn số dòng và điều hướng bên phải. Mobile giữ range/selector trên hàng đầu, điều hướng ở hàng thứ hai có đường phân cách. Xem [Tìm nhanh Settings](./settings-search.md) để biết field built-in và cách gửi tìm kiếm qua URL.
 
@@ -78,7 +80,7 @@ Offset dùng `v-model:page`. Cursor bind `:page` của trang đã tải thành c
 
 Hai kiểu nút nằm cùng vị trí: sau selector số dòng ở bên phải trên desktop, và căn giữa trên hàng thứ hai khi màn hình dưới 768px. Hàng mobile có đường chia toàn chiều ngang và cụm nút cuộn ngang. Các nút luôn hiện đầy đủ, không xuống dòng. Hai nút cursor cao 32px, bằng select số dòng. `UPagination` dùng riêng bên ngoài DataTable giữ mặc định Nuxt UI.
 
-Footer chính nằm trong luồng trang. Khi footer khuất khỏi màn hình nhưng bảng vẫn hiển thị, thanh mini cố định xuất hiện. Cursor dùng cùng cơ chế ở mọi chiều rộng với Previous/Next và khoảng bản ghi hiện tại; offset dùng các nút số trang. Footer chính và thanh mini không xuất hiện đồng thời. Thanh mini dùng chung page, loading và trạng thái hết dữ liệu, giữ nút bên trái/khoảng bản ghi bên phải trên một hàng. Đặt `paginationConfig.floating: false` để tắt thanh mini. Nếu cần lưu số dòng, dùng một key ổn định theo từng danh sách.
+Footer chính nằm trong luồng trang. Khi footer khuất khỏi màn hình nhưng bảng vẫn hiển thị, thanh mini cố định kích thước `fit-content` (`.eapp-pagination-mini`) xuất hiện. Cursor dùng cùng cơ chế ở mọi chiều rộng với Previous/Next và khoảng bản ghi hiện tại; offset dùng các nút số trang. Footer chính và thanh mini không xuất hiện đồng thời. Thanh mini dùng chung page, loading và trạng thái hết dữ liệu, giữ nút bên trái/khoảng bản ghi bên phải trên một hàng. Đặt `paginationConfig.floating: false` để tắt thanh mini. Nếu cần lưu số dòng, dùng một key ổn định theo từng danh sách.
 
 ## Fetch trang dạng số từ server
 
@@ -237,7 +239,7 @@ Contract cursor được hỗ trợ là `hasNextPage`, `rowCount` tùy chọn ch
 
 ## Tùy biến cột và chọn dòng
 
-Columns được bật mặc định, kể cả trong extension. Truyền toàn bộ định nghĩa cột và dùng `v-model:column-visibility` nếu page cần giữ cột đã ẩn. Các bảng Settings built-in cũng bật Columns; `/data/<table>` lưu lựa chọn riêng theo bảng.
+Columns được bật mặc định, kể cả trong extension; menu chọn cột ngăn ẩn cột cuối cùng còn lại và có nút `Reset columns`. Truyền toàn bộ định nghĩa cột và dùng `v-model:column-visibility` nếu page cần giữ cột đã ẩn. Các bảng Settings built-in cũng bật Columns; `/data/<table>` lưu lựa chọn riêng theo bảng.
 
 `useDataTableColumns().buildActionsColumn({ actions })` tạo menu `…` theo dòng từ mảng action cố định hoặc hàm nhận bản ghi.
 

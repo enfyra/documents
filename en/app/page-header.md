@@ -7,7 +7,6 @@ The Page Header System allows you to register custom page headers that appear at
 - [Overview](#overview)
 - [Basic Usage](#basic-usage)
 - [Header Variants](#header-variants)
-- [Gradient Options](#gradient-options)
 - [Leading icon](#leading-icon)
 - [Stats Display](#stats-display)
 - [Advanced Features](#advanced-features)
@@ -36,8 +35,7 @@ const { registerPageHeader } = usePageHeaderRegistry();
 registerPageHeader({
   title: "Dashboard",
   description: "Welcome to your dashboard",
-  variant: "minimal",
-  gradient: "cyan"
+  variant: "minimal"
 });
 </script>
 ```
@@ -51,8 +49,7 @@ const { registerPageHeader } = usePageHeaderRegistry();
 registerPageHeader({
   title: "User Management",
   description: "Manage user accounts, roles, and permissions",
-  variant: "default",
-  gradient: "blue"
+  variant: "default"
 });
 </script>
 ```
@@ -66,8 +63,7 @@ Standard layout with title, description, and optional stats.
 registerPageHeader({
   title: "Collections",
   description: "Manage your data collections",
-  variant: "default",
-  gradient: "purple"
+  variant: "default"
 });
 ```
 
@@ -77,8 +73,7 @@ Uses the same native header layout as `default`. Omit `description` and `stats` 
 ```vue
 registerPageHeader({
   title: "Dashboard",
-  variant: "minimal",
-  gradient: "cyan"
+  variant: "minimal"
 });
 ```
 
@@ -90,29 +85,10 @@ registerPageHeader({
   title: "Analytics",
   description: "View your analytics data",
   variant: "stats-focus",
-  gradient: "blue",
   stats: [
     { label: "Total Users", value: 1250 },
     { label: "Active Sessions", value: 42 }
   ]
-});
-```
-
-## Gradient Options
-
-`gradient` accepts `purple`, `blue`, `cyan`, or `none`, with `none` as the default. The native header renders the theme's main surface for every value; this option does not create a colored strip or icon tile. Use the app appearance settings to choose the primary accent.
-
-```vue
-// Native theme surface
-registerPageHeader({
-  title: "Settings",
-  gradient: "purple"
-});
-
-// Default appearance
-registerPageHeader({
-  title: "Simple Page",
-  gradient: "none"
 });
 ```
 
@@ -204,7 +180,6 @@ watch([tableName, recordCount], ([name, count]) => {
   registerPageHeader({
     title: `${name} data`,
     description: "Browse and manage records",
-    gradient: "purple",
     stats: [
       { label: "Total", value: count },
     ],
@@ -253,7 +228,6 @@ watch(
       title: `${name} data`,
       description: `Browse and manage ${name} records`,
       variant: "default",
-      gradient: "blue",
       stats: [
         { label: "Total Records", value: records.value?.meta?.totalCount ?? 0 },
         { label: "Showing", value: records.value?.data?.length ?? 0 },
@@ -281,8 +255,7 @@ const { registerPageHeader } = usePageHeaderRegistry();
 registerPageHeader({
   title: "Settings",
   description: "Configure application settings and preferences",
-  variant: "minimal",
-  gradient: "purple"
+  variant: "minimal"
 });
 </script>
 ```
@@ -308,7 +281,6 @@ watch([totalUsers, activeUsers, revenue], () => {
     title: "Analytics",
     description: "Real-time analytics and insights",
     variant: "stats-focus",
-    gradient: "cyan",
     stats: [
       { label: "Total Users", value: totalUsers.value.toLocaleString() },
       { label: "Active Now", value: activeUsers.value },
@@ -344,9 +316,7 @@ onMounted(async () => {
 
 ### 2. Keep Header Appearance Theme-Owned
 
-```javascript
-{ gradient: "none" }
-```
+The native header surface and leading-icon color follow the active app theme automatically. Set the primary accent through Appearance settings rather than per-page options.
 
 ### 3. Keep Descriptions Concise
 
@@ -393,7 +363,6 @@ interface PageHeaderConfig {
   description?: string;                    // Page description
   stats?: PageHeaderStat[];                // Statistics to display
   variant?: "default" | "minimal" | "stats-focus";  // Layout variant
-  gradient?: "purple" | "blue" | "cyan" | "none";   // Accepted config; appearance remains theme-owned
   leadingIcon?: string;                    // Icon name; if omitted, menu icon for route may be used
   hideLeadingIcon?: boolean;               // If true, no leading icon
 }

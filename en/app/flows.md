@@ -29,43 +29,39 @@ After saving, you are redirected to the flow editor.
 
 ## Flow Editor
 
-The editor page has three sections:
+The editor uses four top-level tabs inside `CommonPanel` (`?tab=...`): **Settings**, **Steps**, **Triggers**, and **History**. Switch tabs without losing unsaved edits; **Run Now** runs the flow manually from the header actions, and both SQL `id` and MongoDB `_id` flow/step identifiers are supported across triggers, branches, and history inspection.
 
-### Flow Settings (top)
+### Settings
 
-Edit flow name, description, trigger type, trigger config, and timeout. The trigger config section changes dynamically:
-- **Schedule**: Cron expression input + timezone dropdown
-- **Manual**: No config needed. Trigger via "Run Now", API, or `@TRIGGER()` from handlers/hooks
+Edit flow name, description, timeout, and enabled status, then click **Save** in the header to persist changes.
 
-Click **Save** in the header to persist changes.
+### Steps
 
-### Flow Steps (canvas)
-
-Visual flow canvas powered by Vue Flow showing:
-- **Trigger node** (amber) at the top — shows trigger type and config
+Visual flow canvas powered by Vue Flow (`FlowCanvas`) showing:
+- **Trigger node** (amber) at the top — shows configured trigger summary
 - **Root step nodes** connected vertically in center — sequential execution
-- **Condition nodes** split into two branches:
-  - **True branch** (right side, green edges) — steps that run when condition is true
-  - **False branch** (left side, red edges) — steps that run when condition is false
+- **Condition nodes** split recursively into **True branch** (green edges) and **False branch** (red edges), supporting nested conditions inside branches
 - **Branch badges** on step nodes show which branch they belong to (green "true" / red "false")
 - **"Add Step" node** (dashed) at the bottom — click to add a new step
 
 **Click any step node** to open the step editor drawer.
 
-### Execution History (bottom)
+### Triggers
+
+Configure schedule cron/timezone or manual trigger settings dedicated to the flow.
+
+### History
 
 Shows recent flow runs with:
 - Status badge (pending, running, completed, failed, cancelled)
 - Start time
 - Duration
-- **Reload** button to refresh the list
+- **Reload** action to refresh the list
 - **Click any execution** to open detail drawer showing:
   - Status, duration, start/complete times
   - Which step the flow stopped at (with reason if failed)
   - List of completed steps
   - Error message and stack trace if failed
-
-**Run Now** button in the sub-header triggers the flow manually.
 
 ## Step Editor Drawer
 
