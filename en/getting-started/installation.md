@@ -183,6 +183,8 @@ docker run -d \
   enfyra/enfyra:latest
 ```
 
+When pairing separate `server` and `app` containers across public networks or a second Cloudflare hop, set the same `ENFYRA_CLIENT_CONTEXT_SECRET` (at least 16 non-whitespace characters, e.g. `openssl rand -hex 32`) on both so client-IP context forwarding stays authenticated. In `all` mode this secret is generated automatically per container, and on a standalone `server` leave it unset so forged context headers are ignored.
+
 For detailed Docker documentation, see:
 - [Docker](../docker/README.md) - Complete Docker setup guide with all configuration options
 
@@ -277,6 +279,8 @@ After you confirm creation, the CLI will:
 * Generate root convenience scripts for local development and self-hosting.
 
 > **Important - `SECRET_KEY`**: The CLI generates a random `SECRET_KEY` in `server/.env`. Keep this value stable and backed up for production. It signs auth tokens and derives the encryption key for columns marked `isEncrypted=true`; changing or losing it invalidates existing tokens and prevents Enfyra from decrypting stored encrypted field values. All server instances for the same Enfyra app must use the same `SECRET_KEY`.
+
+> **Optional - `ENFYRA_CLIENT_CONTEXT_SECRET`**: When deploying the App and Server separately across public networks or an intermediate Cloudflare hop, add the same random `ENFYRA_CLIENT_CONTEXT_SECRET` to both `app/.env` and `server/.env` so the App signs forwarded client-IP context with HMAC-SHA256. Leave it unset on standalone Server deployments.
 
 > **Important - Password with Special Characters**: If your database password contains special characters (such as `@`, `:`, `/`, `%`, `#`, `?`, `&`), URL-encode them in the database URI. For example:
 > - Password `p@ssw0rd` -> Use `p%40ssw0rd` in URI

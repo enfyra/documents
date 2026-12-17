@@ -169,6 +169,8 @@ docker run -d \
   enfyra/enfyra:latest
 ```
 
+Khi ghép hai container `server` và `app` tách riêng qua mạng public hoặc thêm một hop Cloudflare, hãy đặt cùng một giá trị `ENFYRA_CLIENT_CONTEXT_SECRET` (tối thiểu 16 ký tự không chứa khoảng trắng, ví dụ tạo bằng `openssl rand -hex 32`) trên cả hai bên để xác thực client-IP context được chuyển tiếp. Ở mode `all`, Docker tự sinh key này cho từng container; trên `server` chạy độc lập, hãy bỏ trống để hệ thống bỏ qua các context header giả mạo.
+
 ### Lựa chọn 2: Cài thủ công
 
 #### Thiết lập nhanh
@@ -220,6 +222,8 @@ CLI hỏi package manager, tên project, loại/URI database (MySQL, PostgreSQL 
 Sau xác nhận, CLI tải Enfyra app/server, tạo `app/.env` và `server/.env`, nối app với local server URL, cài dependency riêng cho `server/` và `app/`, đồng thời tạo root convenience script.
 
 > **Quan trọng – `SECRET_KEY`:** CLI tạo `SECRET_KEY` ngẫu nhiên trong `server/.env`. Giữ giá trị này ổn định và backup cho production. Nó ký auth token, tạo encryption key cho cột `isEncrypted=true`; đổi hoặc mất key làm token cũ mất hiệu lực và không thể giải mã dữ liệu đã mã hóa. Mọi server instance của cùng Enfyra app phải dùng cùng `SECRET_KEY`.
+
+> **Tùy chọn – `ENFYRA_CLIENT_CONTEXT_SECRET`:** Khi triển khai riêng App và Server qua mạng public hoặc một hop Cloudflare trung gian, hãy đặt cùng một giá trị `ENFYRA_CLIENT_CONTEXT_SECRET` ngẫu nhiên trong cả `app/.env` và `server/.env` để App ký HMAC-SHA256 cho client-IP context chuyển tiếp. Bỏ trống biến này khi chạy Server độc lập.
 
 > **Password có ký tự đặc biệt:** URL-encode `@`, `:`, `/`, `%`, `#`, `?`, `&` trong database URI. Ví dụ `p@ssw0rd` thành `p%40ssw0rd`; `pass:word` thành `pass%3Aword`.
 

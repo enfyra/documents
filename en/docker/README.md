@@ -153,6 +153,7 @@ docker run -d \
 **Note**: 
 - When `ENFYRA_MODE=app`, **must** set `API_URL`
 - Server and embedded services will not be started
+- If App and Server run separately across public networks or a second Cloudflare hop, set the exact same `ENFYRA_CLIENT_CONTEXT_SECRET` (`>= 16` non-whitespace characters) on both containers so `x-enfyra-client-context` is authenticated.
 
 ---
 
@@ -236,6 +237,7 @@ docker run -d \
 - `PORT`: Server port (default: `1105`)
 - `ENFYRA_SERVER_WORKERS`: Number of workers for cluster (default: `1`)
 - `SECRET_KEY`: Server secret used for auth token signing and `isEncrypted=true` field encryption (default: `enfyra_secret_key_change_in_production`)
+- `ENFYRA_CLIENT_CONTEXT_SECRET`: Optional HMAC-SHA256 secret (at least 16 non-whitespace characters) used to sign and verify `x-enfyra-client-context` between Enfyra App and Server. Docker `ENFYRA_MODE=all` generates a random 32-byte hex secret automatically per container when unset. Set the exact same value on both sides when pairing separate `app` and `server` deployments across public networks or a second Cloudflare hop; leave it unset on standalone `server` deployments so untrusted `x-enfyra-client-context` headers are ignored.
 - `NODE_NAME`: Node instance name for logs/cluster (default: auto-generated UUID - ensures 100% uniqueness across nodes)
 
 Set an explicit, high-entropy `SECRET_KEY` for production and keep it stable. Back it up securely and use the same value on every server instance for the same Enfyra app. Changing or losing it invalidates existing auth tokens and prevents existing encrypted field values from decrypting.
@@ -270,6 +272,7 @@ docker run -d \
 ### App
 - `ENFYRA_APP_PORT`: App port (default: `3000`)
 - `API_URL`: Backend API URL the Nuxt app calls (automatically set if `ENFYRA_MODE=all`)
+- `ENFYRA_CLIENT_CONTEXT_SECRET`: Optional shared HMAC-SHA256 secret matching the target Server container's `ENFYRA_CLIENT_CONTEXT_SECRET` (auto-generated when `ENFYRA_MODE=all`; when unset in `ENFYRA_MODE=app`, the App bridge strips inbound `x-enfyra-client-context` headers and omits sending one)
 
 ### Environment
 - `NODE_ENV`: Environment `development`, `production`, or `test` (default: `production`)

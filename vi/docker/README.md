@@ -159,6 +159,7 @@ docker run -d \
 
 - Khi `ENFYRA_MODE=app`, **bắt buộc** đặt `API_URL`
 - Server và các service nhúng sẽ không khởi động
+- Nếu App và Server chạy tách riêng qua mạng public hoặc đi qua hop Cloudflare thứ hai, hãy đặt cùng một giá trị `ENFYRA_CLIENT_CONTEXT_SECRET` (tối thiểu 16 ký tự không chứa khoảng trắng) trên cả hai container để xác thực `x-enfyra-client-context`.
 
 ---
 
@@ -247,6 +248,7 @@ docker run -d \
 - `PORT`: Cổng server (mặc định: `1105`)
 - `ENFYRA_SERVER_WORKERS`: Số worker cho cluster (mặc định: `1`)
 - `SECRET_KEY`: Secret của server dùng để ký auth token và mã hóa field có `isEncrypted=true` (mặc định: `enfyra_secret_key_change_in_production`)
+- `ENFYRA_CLIENT_CONTEXT_SECRET`: Secret HMAC-SHA256 tùy chọn (tối thiểu 16 ký tự không chứa khoảng trắng) dùng để ký và xác thực `x-enfyra-client-context` giữa Enfyra App và Server. Ở mode `ENFYRA_MODE=all`, Docker tự sinh chuỗi hex 32 byte ngẫu nhiên cho mỗi container khi chưa đặt giá trị này. Khi tách riêng container `app` và `server` qua mạng public hoặc thêm một hop Cloudflare, hãy đặt cùng một giá trị trên cả hai phía; để trống khi chạy `server` độc lập để bỏ qua mọi header `x-enfyra-client-context` không tin cậy.
 - `NODE_NAME`: Tên node instance dùng cho log/cluster (mặc định: UUID tự động tạo, bảo đảm tính duy nhất giữa các node)
 
 Đặt `SECRET_KEY` rõ ràng, có entropy cao cho production và giữ giá trị này ổn định. Backup an toàn và dùng cùng một giá trị trên mọi server instance của cùng một Enfyra app. Việc thay đổi hoặc làm mất key sẽ vô hiệu hóa các auth token hiện có và khiến các giá trị field đã mã hóa không thể giải mã.
@@ -287,6 +289,7 @@ docker run -d \
 
 - `ENFYRA_APP_PORT`: Cổng app (mặc định: `3000`)
 - `API_URL`: URL backend API mà Nuxt app gọi đến (được tự động đặt nếu `ENFYRA_MODE=all`)
+- `ENFYRA_CLIENT_CONTEXT_SECRET`: Secret HMAC-SHA256 tùy chọn trùng khớp với `ENFYRA_CLIENT_CONTEXT_SECRET` của Server container đích (tự động sinh trong `ENFYRA_MODE=all`; khi bỏ trống ở `ENFYRA_MODE=app`, bridge của App sẽ loại bỏ mọi `x-enfyra-client-context` từ request đến và không gửi header này lên Server)
 
 ### Môi trường
 

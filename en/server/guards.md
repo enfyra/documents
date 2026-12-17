@@ -449,6 +449,15 @@ State-changing methods (`POST`, `PUT`, `PATCH`, `DELETE`) from a disallowed orig
 
 Changes to `enfyra_cors_origin` take effect when the cache reloads, without restarting the instance.
 
+## Client IP Resolution and Proxies
+
+IP allowlists (`ip_whitelist`), IP blocklists (`ip_blacklist`), and `rate_limit_by_ip` rules resolve a canonical IPv4/IPv6 client address on every request:
+
+- **Direct / standalone server**: Reads the socket peer and walks trusted private reverse proxies (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`) and published Cloudflare IP ranges (`CF-Connecting-IP` / `CF-Connecting-IPv6`). When `ENFYRA_CLIENT_CONTEXT_SECRET` is unset, any `x-enfyra-client-context` header is ignored so direct callers cannot spoof forwarded metadata.
+- **Proxied through Enfyra App**: When `ENFYRA_CLIENT_CONTEXT_SECRET` is configured (generated automatically inside `ENFYRA_MODE=all` Docker containers, or set identically on paired App and Server instances), Enfyra App signs the original peer and forwarding headers with HMAC-SHA256 in `x-enfyra-client-context`. The server verifies the signature before decoding, preserving the visitor's real IP across public egress or a second Cloudflare hop. When the secret is unset, Enfyra App strips any inbound `x-enfyra-client-context` and omits the header.
+
+Never expose `ENFYRA_CLIENT_CONTEXT_SECRET` to browser bundles or dynamic scripts; the server filters it out of `$ctx.$env`.
+
 ## Notes
 
 - `rate_limit_by_user` is only available in `post_auth` position (needs user context)

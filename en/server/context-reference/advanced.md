@@ -169,7 +169,9 @@ Sensitive infrastructure keys are not exposed. Current exact deny-list keys are:
 - `DB_URI`
 - `DB_REPLICA_URIS`
 - `REDIS_URI`
+- `REDIS_PASSWORD`
 - `SECRET_KEY`
+- `ENFYRA_CLIENT_CONTEXT_SECRET`
 - `ADMIN_PASSWORD`
 
 Do not use `$ctx.$env` as an application secret store. Store application secrets in unpublished table fields marked `isEncrypted=true`, then read and write plaintext through normal repository or REST operations.

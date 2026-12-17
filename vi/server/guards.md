@@ -453,6 +453,15 @@ Các method thay đổi trạng thái (`POST`, `PUT`, `PATCH`, `DELETE`) từ or
 
 Thay đổi trên `enfyra_cors_origin` có hiệu lực khi cache reload, không cần khởi động lại instance.
 
+## Xác định IP client và proxy
+
+Các quy tắc `ip_whitelist`, `ip_blacklist` và `rate_limit_by_ip` chuẩn hóa một địa chỉ IPv4/IPv6 thống nhất cho mỗi request:
+
+- **Gọi thẳng / server độc lập**: Đọc địa chỉ kết nối socket rồi lần ngược các hop proxy nội bộ tin cậy (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`) và dải IP Cloudflare công bố (`CF-Connecting-IP` / `CF-Connecting-IPv6`). Khi không cấu hình `ENFYRA_CLIENT_CONTEXT_SECRET`, server bỏ qua mọi header `x-enfyra-client-context` để caller bên ngoài không thể giả mạo IP.
+- **Đi qua Enfyra App**: Khi cấu hình `ENFYRA_CLIENT_CONTEXT_SECRET` (tự động sinh bên trong container Docker chạy `ENFYRA_MODE=all`, hoặc đặt giống nhau trên cả App và Server khi tách riêng), Enfyra App ký HMAC-SHA256 lên địa chỉ peer và header chuyển tiếp gốc trong `x-enfyra-client-context`. Server xác thực chữ ký trước khi đọc, giúp giữ đúng IP khách ban đầu ngay cả khi đi qua mạng public hoặc hop Cloudflare thứ hai. Khi chưa đặt secret, Enfyra App xóa mọi `x-enfyra-client-context` đến từ client và không gửi header này.
+
+Không đưa `ENFYRA_CLIENT_CONTEXT_SECRET` vào bundle trình duyệt hay script động; server cũng tự động loại key này khỏi `$ctx.$env`.
+
 ## Lưu ý
 
 - `rate_limit_by_user` chỉ dùng được ở vị trí `post_auth` vì cần context người dùng.

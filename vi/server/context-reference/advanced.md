@@ -173,7 +173,9 @@ Các key hạ tầng nhạy cảm không được expose. Danh sách chặn hi�
 - `DB_URI`
 - `DB_REPLICA_URIS`
 - `REDIS_URI`
+- `REDIS_PASSWORD`
 - `SECRET_KEY`
+- `ENFYRA_CLIENT_CONTEXT_SECRET`
 - `ADMIN_PASSWORD`
 
 Không dùng `$ctx.$env` để lưu secret của ứng dụng. Hãy lưu secret vào field bảng chưa publish có `isEncrypted=true`, sau đó đọc/ghi plaintext qua repository hoặc REST như bình thường.
