@@ -137,11 +137,12 @@ https://demo.enfyra.io/api/auth/google?redirect=https%3A%2F%2Fchat.example.com%2
 
 ### OAuth Lifecycle Script
 
-Each `enfyra_oauth_config` record can define one optional `sourceCode` lifecycle script. Enfyra runs it once for every successful provider callback, after resolving the persisted user and OAuth account and before creating the session. The script runs inside the server-owned database transaction; it does not need to open its own `@TRANSACTION` scope.
+Each `enfyra_oauth_config` record can define one optional `sourceCode` lifecycle script. Enfyra runs it once for every successful OAuth login (both browser callbacks and native `POST /auth/:provider/id-token` logins), after resolving the persisted user and OAuth account and before creating the session. The script runs inside the server-owned database transaction; it does not need to open its own `@TRANSACTION` scope.
 
 - `@USER` is the resolved persisted `enfyra_user` record.
-- `@DATA.oauth.event` is `user_created` when this callback inserted the user, or `login` for an existing linked OAuth identity.
+- `@DATA.oauth.event` is `user_created` when this login inserted the user, or `login` for an existing linked OAuth identity.
 - An unlinked provider identity whose email already belongs to an Enfyra user returns a conflict. OAuth login never links accounts by email automatically.
+- For native ID-token logins (`POST /auth/google/id-token`), `@DATA.oauth.token.type` is `'id_token'` and `@DATA.oauth.accessToken` is `''`.
 - Return values are ignored. Perform database changes through `@REPOS` and do not return a value.
 - If the script throws, Enfyra rolls back the user, OAuth account, session, refresh-token hash, and repository mutations, then returns no Enfyra auth tokens.
 - Direct `$fetch`, storage, cache, socket, and flow-trigger effects are external to the database transaction and cannot be rolled back.
@@ -267,6 +268,63 @@ curl -X POST https://admin.enfyra.com/api/auth/oauth/exchange \
 ```
 
 The code expires after 10 minutes and is consumed by the first successful exchange. Treat the returned tokens as credentials.
+
+---
+
+## POST /auth/:provider/id-token
+
+Authenticate a native mobile client directly with a provider-signed OpenID Connect ID token without redirecting through a browser. Currently supports `google`.
+
+**URL:** `{appUrl}/api/auth/google/id-token`
+
+**Request Body:**
+```json
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+  "nonce": "optional-expected-nonce"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| idToken | string | Yes | Google-signed RS256 OpenID Connect ID token obtained from Android Credential Manager or iOS Google Sign-In |
+| nonce | string | No | Optional nonce string; when provided, Enfyra requires an exact match against the token's `nonce` claim |
+
+**Response (200):**
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIs...",
+  "expTime": 1735689600000,
+  "loginProvider": "google"
+}
+```
+
+**Example:**
+```bash
+curl -X POST https://admin.enfyra.com/api/auth/google/id-token \
+  -H "Content-Type: application/json" \
+  -d '{"idToken":"GOOGLE_ID_TOKEN","nonce":"OPTIONAL_NONCE"}'
+```
+
+### Mobile Client Setup
+
+1. Configure Google OAuth in `enfyra_oauth_config` using your **Web application** OAuth Client ID and secret (`isEnabled = true`).
+2. In the **same Google Cloud project**, create a matching native OAuth Client ID:
+   - **Android**: package name plus the app signing certificate SHA-1 fingerprint (debug and release).
+   - **iOS**: app bundle identifier.
+3. Request the ID token in the mobile SDK using the **Web Client ID** (the same `clientId` stored in `enfyra_oauth_config`) as `serverClientId`:
+   - **Android Credential Manager**: `GetGoogleIdOption.Builder().setServerClientId(WEB_CLIENT_ID)`
+   - **iOS Google Sign-In**: configure `serverClientID` with `WEB_CLIENT_ID`
+4. Never embed `clientSecret` in the mobile app. Submit the returned `idToken` to `POST /api/auth/google/id-token`, store `accessToken` and `refreshToken` in secure platform storage (EncryptedSharedPreferences / Keychain), send `Authorization: Bearer {accessToken}` on API calls, and rotate sessions with `POST /api/auth/refresh-token`.
+5. On devices without Google Play Services, fall back to browser OAuth (`GET /api/auth/google?redirect=...`).
+
+### Verification and Lifecycle Guarantees
+
+- Enfyra verifies the RS256 signature against Google's JWKS (`https://www.googleapis.com/oauth2/v3/certs`), checks `iss`, `aud === enfyra_oauth_config.clientId`, `exp`, `email_verified === true`, and optional exact `nonce`.
+- An unlinked Google identity whose email already belongs to an existing Enfyra user returns `409 Conflict` instead of auto-linking.
+- User creation, account linking, the `enfyra_oauth_config.sourceCode` lifecycle script (such as default role assignment on `user_created`), session creation, and role-cache priming run through the exact same server-owned transaction as browser OAuth callbacks.
+- Native ID-token login returns JSON directly and does not use browser redirects or Auth Origins.
 
 ---
 

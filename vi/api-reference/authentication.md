@@ -129,11 +129,12 @@ Response: HTTP 302 redirect đến OAuth provider.
 
 ### OAuth Lifecycle Script
 
-Mỗi record `enfyra_oauth_config` có thể khai báo một lifecycle script tùy chọn trong `sourceCode`. Enfyra chạy script đúng một lần cho mỗi provider callback thành công, sau khi resolve user và OAuth account đã persist nhưng trước khi tạo session. Script nằm trong database transaction do server sở hữu nên không cần tự mở scope `@TRANSACTION`.
+Mỗi record `enfyra_oauth_config` có thể khai báo một lifecycle script tùy chọn trong `sourceCode`. Enfyra chạy script đúng một lần cho mỗi lần đăng nhập OAuth thành công (gồm cả browser callback lẫn native `POST /auth/:provider/id-token`), sau khi resolve user và OAuth account đã persist nhưng trước khi tạo session. Script nằm trong database transaction do server sở hữu nên không cần tự mở scope `@TRANSACTION`.
 
 - `@USER` là record `enfyra_user` đã persist và được resolve cho lần đăng nhập.
-- `@DATA.oauth.event` là `user_created` khi callback này vừa insert user, hoặc `login` với OAuth identity đã liên kết.
-- Nếu provider identity chưa liên kết nhưng email đã thuộc một Enfyra user, callback trả conflict. OAuth login không tự liên kết account theo email.
+- `@DATA.oauth.event` là `user_created` khi lần đăng nhập này vừa insert user, hoặc `login` với OAuth identity đã liên kết.
+- Nếu provider identity chưa liên kết nhưng email đã thuộc một Enfyra user, server trả conflict. OAuth login không tự liên kết account theo email.
+- Với native ID-token login (`POST /auth/google/id-token`), `@DATA.oauth.token.type` là `'id_token'` và `@DATA.oauth.accessToken` là `''`.
 - Return value bị bỏ qua. Hãy thay đổi dữ liệu qua `@REPOS` và không return giá trị.
 - Nếu script throw, Enfyra rollback user, OAuth account, session, refresh-token hash và các repository mutation, đồng thời không trả Enfyra auth token.
 - Các effect gọi trực tiếp qua `$fetch`, storage, cache, socket và flow trigger nằm ngoài database transaction nên không thể rollback.
@@ -255,6 +256,60 @@ curl -X POST https://admin.enfyra.com/api/auth/oauth/exchange \
 ```
 
 Code hết hạn sau 10 phút và bị dùng bởi lần exchange thành công đầu tiên. Xem token trả về là credential.
+
+## POST /auth/:provider/id-token
+
+Xác thực ứng dụng di động native trực tiếp bằng OpenID Connect ID token do provider ký mà không cần redirect qua trình duyệt. Hiện hỗ trợ `google`.
+
+**URL:** `{appUrl}/api/auth/google/id-token`
+
+```json
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+  "nonce": "optional-expected-nonce"
+}
+```
+
+| Field | Kiểu | Bắt buộc | Mô tả |
+|-------|------|----------|-------|
+| idToken | string | Có | OpenID Connect ID token ký bằng RS256 nhận từ Android Credential Manager hoặc iOS Google Sign-In |
+| nonce | string | Không | Chuỗi nonce tùy chọn; khi truyền lên, Enfyra yêu cầu khớp chính xác với claim `nonce` trong token |
+
+Response `200`:
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIs...",
+  "expTime": 1735689600000,
+  "loginProvider": "google"
+}
+```
+
+```bash
+curl -X POST https://admin.enfyra.com/api/auth/google/id-token \
+  -H "Content-Type: application/json" \
+  -d '{"idToken":"GOOGLE_ID_TOKEN","nonce":"OPTIONAL_NONCE"}'
+```
+
+### Cấu hình trên ứng dụng di động
+
+1. Cấu hình Google OAuth trong `enfyra_oauth_config` bằng **Web application** OAuth Client ID và secret (`isEnabled = true`).
+2. Trong **cùng Google Cloud project**, tạo thêm OAuth Client ID cho nền tảng native:
+   - **Android**: khai báo package name và mã SHA-1 của chữ ký ứng dụng (debug và release).
+   - **iOS**: khai báo bundle identifier của ứng dụng.
+3. Khi yêu cầu ID token từ SDK di động, truyền **Web Client ID** (trùng với `clientId` trong `enfyra_oauth_config`) làm `serverClientId`:
+   - **Android Credential Manager**: `GetGoogleIdOption.Builder().setServerClientId(WEB_CLIENT_ID)`
+   - **iOS Google Sign-In**: cấu hình `serverClientID` bằng `WEB_CLIENT_ID`
+4. Không đưa `clientSecret` vào ứng dụng di động. Gửi `idToken` nhận được tới `POST /api/auth/google/id-token`, lưu `accessToken` và `refreshToken` trong bộ nhớ bảo mật của thiết bị (EncryptedSharedPreferences / Keychain), đính kèm `Authorization: Bearer {accessToken}` khi gọi API và làm mới phiên qua `POST /api/auth/refresh-token`.
+5. Với thiết bị không có Google Play Services, fallback về luồng OAuth trình duyệt (`GET /api/auth/google?redirect=...`).
+
+### Kiểm tra bảo mật và Lifecycle Script
+
+- Enfyra xác minh chữ ký RS256 bằng JWKS của Google (`https://www.googleapis.com/oauth2/v3/certs`), kiểm tra `iss`, `aud === enfyra_oauth_config.clientId`, `exp`, `email_verified === true` và `nonce` (nếu có).
+- Nếu Google account chưa liên kết nhưng email đã tồn tại trên một Enfyra user khác, endpoint trả `409 Conflict` và không tự động gộp tài khoản.
+- Toàn bộ bước tạo user, liên kết OAuth account, chạy lifecycle script `enfyra_oauth_config.sourceCode` (ví dụ gán role mặc định khi `user_created`), tạo session và nạp cache role đều chạy chung trong cùng một transaction do server quản lý như browser OAuth callback.
+- Luồng native ID-token trả JSON trực tiếp, không dùng redirect trình duyệt hay Auth Origins.
 
 ## GET /me
 
